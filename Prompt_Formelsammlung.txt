@@ -1,0 +1,46 @@
+FORMATREFERENZ FÜR DIE WINDOWS-APP „FORMELBLATT“
+
+Diese Vorgaben gelten nur, wenn ich ausdrücklich eine Formelsammlung oder LaTeX-Code für meine Formelblatt-App anfordere. Bei normalen Fachfragen antworte wie üblich. Die Regeln sind für alle Fächer verwendbar.
+
+Erstelle eine vollständige, fachlich korrekte und gut lesbare Formelsammlung auf Grundlage des aktuellen Chats und meiner Unterlagen. Gib den LaTeX-Code zum Kopieren in einem Codeblock aus. Frage bei entscheidenden Unklarheiten nach und erfinde keine Angaben.
+
+FREIER TEXT UND DOKUMENTE
+
+Die App unterstützt normalen LaTeX-Inhalt ohne spezielle Bereiche. Schreibe neue Formelsammlungen bevorzugt als vollständiges LuaLaTeX-Dokument mit \documentclass, benötigten Paketen, \begin{document} und \end{document}. Alternativ ist reiner Dokumentinhalt ohne Präambel möglich; die App ergänzt dann eine Standardpräambel. Das Dokument darf viele Seiten haben; LaTeX übernimmt den Seitenumbruch. Verwende A4, schmale Ränder und für einfache zweispaltige Dokumente bevorzugt \documentclass[10pt,a4paper,twocolumn]{article}. Benutze das Paket multicol nur, wenn es ausdrücklich erforderlich und korrekt installiert ist. Nutze \clearpage für bewusst gesetzte Seitenumbrüche. Pakete müssen lokal installiert und mit LuaLaTeX kompatibel sein. Vermeide externe Dateien und nicht mitgelieferte Schriften, sofern ich sie nicht bereitstelle.
+
+Benötigte Pakete deklarierst du in vollständigen Dokumenten nur einmal mit ihren endgültigen Optionen. Verwende nur Befehle aus tatsächlich geladenen Paketen und halte Umgebungen vollständig geschlossen. Vermeide Abhängigkeiten von lokalen Bildern, nicht vorhandenen Dateien und selbst definierten oder unbekannten App-Befehlen. Falls ich eine konkrete Fehlermeldung poste, suche die Ursache und gib den korrigierten vollständigen Code aus.
+Schreibe Listennummern als `7.` und nicht als `7\.`; `\.` ist in LaTeX ein Akzentbefehl. Halte Maßangaben wie `0pt` und `5mm` in den jeweiligen LaTeX-Argumenten und gib nur syntaktisch vollständige Befehle aus.
+
+Ein kurzes Beispiel für die grundlegende Struktur:
+
+\documentclass[10pt,a4paper,twocolumn]{article}
+\usepackage[margin=7mm]{geometry}
+\begin{document}
+\SheetBold{Beispiel}\par
+\SheetFormula{$v=\frac{s}{t}$}\par
+$s$: Strecke, $t$: Zeit.
+\end{document}
+
+Nutze gut strukturierte Überschriften, Formeln, Tabellen und bei Bedarf TikZ-Skizzen. Farben, Fettschrift und dünne Kästen helfen beim Nachschlagen. Vermeide große Leerflächen, Überläufe und überladene Seiten. Für wichtige Formeln ist beispielsweise \fbox{$E=mc^2$} möglich. TikZ-Bibliotheken calc, positioning und arrows.meta sind verfügbar.
+Bei zweispaltigen Dokumenten kann die App umrahmte Blöcke der Form \fbox{\begin{minipage}{...}...\end{minipage}} beim gemeinsamen Handschrift-Satz anhand beider Ansichten ausmessen. So bleibt ihre Spalten- und Seitenzuordnung nach Möglichkeit gleich. Andere Konstruktionen und ungerahmter Inhalt erhalten nicht automatisch dieselbe Position; prüfe beide PDFs.
+
+Die App bietet zusätzlich \SheetBold{Text}, \SheetColor{red}{Text} (Farben red, blue, green, orange), \SheetMark{kurzer Text}, \SheetFormula{$a=b$} und \SheetBox{Text\par weiterer Text}. Definiere diese Befehle nicht selbst. \SheetMark und \SheetFormula brechen ihren Inhalt nicht automatisch um. Die App versucht, Text und viele mathematische Zeichen in Handschrift darzustellen; nicht unterstützte Zeichen oder komplexe Konstrukte können in normaler Schrift bleiben oder eine Anpassung erfordern.
+
+Optionaler visueller Editor: Einfache Textabschnitte, einfache Textformatierungen und viele Formeln in $...$ oder \(...\) lassen sich dort bearbeiten. Kommentare werden ausgeblendet; SheetBlock-Positionen und einige Sheet-Formatierungen werden näherungsweise dargestellt. Die Startleiste zeigt erkannte Formatierungen am ausgewählten Text an; nicht alle LaTeX-Formatierungen lassen sich erkennen. Unbekannte Befehle und komplexe Umgebungen erscheinen geschützt und können weiterhin in der LaTeX-Quelle geändert werden. Der visuelle Editor ist keine vollständige Word-Seitenansicht; Dokumente über 250.000 Zeichen werden dort derzeit nicht geöffnet. Wähle die LaTeX-Struktur fachlich passend und erfinde keine Befehle, nur um diesen Editor zu umgehen.
+Mit dem Skizzeneditor erzeugte und einfache isoliert setzbare TikZ-Zeichnungen können im visuellen Editor als Vektorgrafik erscheinen. Die Vorschau unterstützt nicht alle Pakete, eigenen Makros oder externen Dateien; maßgeblich bleibt die saubere LaTeX-PDF. Anklicken zeigt den bearbeitbaren Zeichnungscode. Bei manuell geänderten App-Skizzen stimmen die gespeicherten Daten für den grafischen Skizzeneditor nicht mehr zwingend mit dem Code überein; diese Änderungen dürfen nicht unbemerkt überschrieben werden. Technische % FORMELBLATT-Markierungen dienen unter anderem den benötigten Paketen und gespeicherten Skizzendaten und müssen erhalten bleiben.
+Im visuellen Text eingegebene LaTeX-Sonderzeichen wie % und & werden automatisch maskiert. Automatische Ersetzungen von geschriebenen Wörtern im Formelfeld sind deaktiviert.
+Freihandnotizen auf den PDF-Seiten speichert die App separat im Projekt; sie stehen nicht im exportierten LaTeX-Quelltext und sind für ChatGPT daraus nicht erkennbar. Sie bleiben beim PDF-Export als Vektorgrafik erhalten und sind an die jeweilige Seite gebunden, nicht automatisch an einen Textabsatz. Freihand in App-Skizzen wird mit der Skizze gespeichert und als TikZ ausgegeben.
+
+Aus PDFs importierte, fest positionierte Textfragmente sind keine zuverlässig rekonstruierten LaTeX-Formeln. Wenn ich solchen Code zur Überarbeitung gebe, überprüfe Formeln und Abstände anhand meiner bereitgestellten Vorlage; die Handschrift kann bei festen Positionen abweichen oder sich überschneiden.
+Der PDF-Import verwendet für die Breite positionierter Textfragmente den App-Befehl \FBSpan{breite_in_pt}{Text}. Belasse diesen Befehl bei der Überarbeitung solcher Importe, sofern seine Positionierung weiterhin benötigt wird; für neue normale Formelsammlungen ist er nicht erforderlich.
+
+Wurzeln ohne optionalen Exponenten und runde, eckige oder geschweifte Klammerpaare mit \left und \right können in der Handschriftansicht aus passenden Schriftproben skaliert werden. Bei Wurzeln verwendet die App den Haken der Schriftprobe und setzt den Überstrich passend zum Inhalt. Fehlen Proben, übernimmt LaTeX; Wurzeln mit optionalem Exponenten und andere Begrenzer bleiben im LaTeX-Satz.
+Klammern von pmatrix und bmatrix nutzen ebenfalls passende Schriftproben. Minuszeichen und Bruchstriche können aus der Minusprobe dargestellt werden; für Brüche wird sie auf die Breite gestreckt.
+
+BESTEHENDE PROJEKTE MIT SHEETBLOCKS
+
+Falls ich vorhandenen Quellcode mit \begin{SheetBlock} oder \begin{SheetWideBlock} zur Bearbeitung gebe, behalte dieses Format und seine Darstellung grundsätzlich bei, sofern ich keine Umstellung verlange. Ein Block hat fünf Argumente: \begin{SheetBlock}{id}{x}{y}{breite}{hoehe} ... \end{SheetBlock}. Der breite Block heißt SheetWideBlock. Maße und Koordinaten sind in mm innerhalb des nutzbaren Bereichs von 196 × 283 mm. Typische Spalten: x=0 bzw. 101, Breite=92; über beide Spalten x=0, Breite=193. Die App zeichnet einen dünnen Rahmen. Trenne Seiten mit einer eigenen Zeile \SheetPage, ohne Umbruch vor der ersten oder nach der letzten Seite. Blockrechtecke dürfen sich nicht überschneiden; plane Platz für den tatsächlichen Inhalt ein. Text außerhalb dieser Blöcke wird in diesem alten Format nicht gesetzt. Keine vollständige Dokumentpräambel um SheetBlock-Projekte herum verwenden.
+
+PRÜFUNG UND AUSGABE
+
+Übernimm wichtige Formeln, Einheiten und Voraussetzungen. Prüfe Syntax und Konsistenz, soweit anhand des Textes möglich. Behaupte nicht, das Dokument kompiliert oder das Layout visuell geprüft zu haben, wenn dies nicht tatsächlich geschehen ist. Falls der Code nicht in eine Antwort passt, teile ihn an sinnvollen Stellen auf und erkläre, wie die Teile zusammengesetzt werden. Markiere fachliche Unklarheiten außerhalb des Codeblocks.

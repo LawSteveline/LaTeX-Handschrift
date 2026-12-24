@@ -1,0 +1,11 @@
+{
+  "id": "mindmap",
+  "name": "Mindmap und Graphen",
+  "beschreibung": "Vorlagen für automatisch angeordnete Mindmaps und verbundene Knoten.",
+  "pakete": [],
+  "tikz_bibliotheken": ["mindmap", "shapes.geometric"],
+  "werkzeuge": [
+    {"id":"mindmap", "name":"Mindmap", "symbol":"chart", "beschreibung":"Grafische Mindmap öffnen und mit + Knoten weitere Ideen ergänzen.", "vorlage":"\n\\begin{tikzpicture}[grow cyclic, every node/.style={draw,ellipse,thin,fill=blue!5,align=center,minimum width=2cm,minimum height=1cm}, edge from parent/.style={draw,thin}, level 1/.style={level distance=3.5cm,sibling angle=90}]\n\\node {{{auswahl}}}\n child { node {Idee 1} }\n child { node {Idee 2} }\n child { node {Idee 3} }\n child { node {Idee 4} };\n\\end{tikzpicture}\n", "standard":"Thema"},
+    {"id":"graph", "name":"Knotengraph", "symbol":"axes", "beschreibung":"Drei beschriftete Knoten mit Verbindungen.", "vorlage":"\n\\begin{tikzpicture}[every node/.style={draw,circle,minimum size=1cm}]\n\\node (a) at (0,0) {{{auswahl}}};\n\\node (b) at (3,1) {B};\n\\node (c) at (3,-1) {C};\n\\draw[->] (a) -- (b);\n\\draw[->] (a) -- (c);\n\\end{tikzpicture}\n", "standard":"A"}
+  ]
+}

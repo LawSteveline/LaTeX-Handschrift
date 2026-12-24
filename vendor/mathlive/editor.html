@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8">
+<style>
+body{background:#e5e5e5;color:#111;font:16px Georgia,serif;margin:0;padding:24px}
+main{max-width:890px;margin:auto;white-space:pre-wrap;line-height:1.55;overflow-wrap:anywhere}
+.page{box-sizing:border-box;position:relative;background:white;box-shadow:0 1px 5px #999;min-height:min(1258px, calc((100vw - 48px) * 1.4142));margin:0 auto 24px;padding:45px}
+.page-break-label{display:block;color:#777;font:11px sans-serif;text-align:center;margin:0 0 8px;user-select:none}
+.text:focus{outline:2px solid #3999df;outline-offset:1px;background:#eef8ff}
+.text:empty{display:inline-block;min-width:12px;min-height:1em;vertical-align:middle}
+.bold,.heading{font-weight:bold}.heading{font-size:1.35em}.italic{font-style:italic}
+.small{font-size:.85em}.large{font-size:1.2em}.Large{font-size:1.45em}
+.sans{font-family:sans-serif}.mono{font-family:monospace}.serif{font-family:serif}
+.red{color:#c00}.blue{color:#05a}.green{color:#070}.black{color:#111}
+.orange{color:#b60}.mark{background:#fff3a1}.formula{display:inline-block;border:1px solid #444;padding:1px 4px}
+.sheet-block{position:absolute;box-sizing:border-box;border:1px solid #888;padding:1mm;white-space:normal;line-height:1.2;font-size:10pt;overflow:visible}
+.sheet-block:focus-within{outline:2px solid #3999df}
+.protected{font:12px sans-serif;color:#666;background:#eee;border-radius:3px;padding:2px 4px;white-space:normal;user-select:none}
+.linked-fragment{outline:2px solid #ffab36;outline-offset:2px;background-color:#fff2cb}
+.pending-delete{outline:2px solid #d34b35;background:#ffe5df}
+.visual-box{display:block;border:1px solid #333;padding:5px;margin:4px 0;min-height:1.6em}
+.sketch-preview{display:block;max-width:100%;margin:4px 0;outline:none;cursor:pointer}
+.sketch-preview:focus-within{outline:2px solid #3999df;outline-offset:2px}
+.sketch-preview img{display:block;max-width:100%;height:auto}
+.sketch-preview textarea{display:none;box-sizing:border-box;width:100%;min-height:150px;resize:vertical;white-space:pre;font:12px monospace;background:#f3f3f3;color:#111;padding:8px}
+.sketch-preview.editing img{display:none}
+.sketch-preview.editing textarea{display:block}
+.sketch-warning{display:none;color:#805000;font:12px sans-serif}
+.sketch-preview.editing .sketch-warning{display:block}
+.sketch-status{color:#777;font:12px sans-serif}
+math-field{font-size:1em;background:transparent;border:1px solid transparent;border-radius:3px;min-width:20px;vertical-align:middle}
+math-field:focus-within{background:#f7fbff;border-color:#a6cce3}
+math-field:not(:focus-within)::part(virtual-keyboard-toggle),math-field:not(:focus-within)::part(menu-toggle){visibility:hidden}
+</style><script src="qrc:///qtwebchannel/qwebchannel.js"></script>
+<script src="mathlive.min.js"></script></head><body><main id="editor"></main><script>
+let bridge, revision, lastEditable;
+let ignoreScrollUntil = 0, scrollTimer = null;
+window.addEventListener('scroll', () => {
+  if (!bridge || performance.now() < ignoreScrollUntil) return;
+  clearTimeout(scrollTimer);
+  scrollTimer = setTimeout(() => {
+    const pages = Array.from(document.querySelectorAll('.page')); if (!pages.length) return;
+    const cx = innerWidth / 2, cy = innerHeight / 2;
+    const page = pages.reduce((best, node) => {
+      const rect = node.getBoundingClientRect(), previous = best.getBoundingClientRect();
+      return Math.abs(cy - (rect.top + rect.height / 2)) < Math.abs(cy - (previous.top + previous.height / 2)) ? node : best;
+    });
+    const rect = page.getBoundingClientRect();
+    bridge.scrollAnchor(pages.indexOf(page), (cx - rect.left) / rect.width, (cy - rect.top) / rect.height);
+  }, 50);
+}, {passive: true});
+window.applyScrollAnchor = anchor => {
+  const pages = document.querySelectorAll('.page'), page = pages[anchor[0]]; if (!page) return;
+  const rect = page.getBoundingClientRect(); ignoreScrollUntil = performance.now() + 400;
+  window.scrollBy(rect.left + anchor[1] * rect.width - innerWidth / 2, rect.top + anchor[2] * rect.height - innerHeight / 2);
+};
+window.setSketchPreview = (key, url) => {
+  document.querySelectorAll('.sketch-preview').forEach(node => {
+    if (node.dataset.previewKey !== key) return;
+    const image = node.querySelector('img'), status = node.querySelector('.sketch-status');
+    if (url) {
+      image.src = url; image.hidden = false; status.hidden = true;
+      if (node.dataset.autoClose === 'true' && !node.contains(document.activeElement)) node.classList.remove('editing');
+    } else {
+      image.hidden = true; status.hidden = false; status.textContent = 'Vorschau nicht verfügbar: LaTeX-Code oder benötigte Befehle und Pakete prüfen.';
+      node.classList.add('editing');
+    }
+  });
+};
+if (window.MathfieldElement) { MathfieldElement.fontsDirectory = './fonts'; MathfieldElement.soundsDirectory = null; }
+new QWebChannel(qt.webChannelTransport, channel => { bridge = channel.objects.editorBridge; bridge.ready(); });
+document.addEventListener('keydown', event => {
+  if (!bridge || !event.ctrlKey || event.altKey || event.metaKey) return;
+  if (event.target instanceof HTMLTextAreaElement) return;
+  const key = event.key.toLowerCase();
+  if (key === 'z' || key === 'y') {
+    event.preventDefault(); event.stopImmediatePropagation();
+    if (key === 'y' || event.shiftKey) bridge.redo(); else bridge.undo();
+  }
+}, true);
+function textEndpoint(container, offset) {
+  const element = container.nodeType === 1 ? container : container.parentElement;
+  const span = element && element.closest('.text');
+  if (!span) return null;
+  const prior = document.createRange(); prior.selectNodeContents(span);
+  try { prior.setEnd(container, offset); } catch (_) { return null; }
+  return {id: Number(span.dataset.fragment), offset: Array.from(prior.toString()).length};
+}
+document.addEventListener('keydown', event => {
+  if (!bridge || (event.key !== 'Backspace' && event.key !== 'Delete') || event.ctrlKey || event.altKey || event.metaKey) return;
+  const selection = window.getSelection();
+  if (!selection || !selection.rangeCount) return;
+  if (selection.isCollapsed) {
+    const here = textEndpoint(selection.anchorNode, selection.anchorOffset); if (!here) return;
+    const span = document.querySelector('.text[data-fragment="' + here.id + '"]'); if (!span) return;
+    const atEdge = event.key === 'Backspace' ? here.offset === 0 : here.offset === Array.from(span.innerText).length;
+    const adjacent = event.key === 'Backspace' ? span.previousElementSibling : span.nextElementSibling;
+    if (atEdge && adjacent && adjacent.dataset.deletable === 'true') {
+      event.preventDefault(); event.stopImmediatePropagation(); adjacent.classList.add('pending-delete');
+      bridge.deleteProtected(Number(adjacent.dataset.fragment), revision);
+    }
+    return;
+  }
+  const range = selection.getRangeAt(0);
+  const first = textEndpoint(range.startContainer, range.startOffset);
+  const last = textEndpoint(range.endContainer, range.endOffset);
+  if (!first || !last || first.id === last.id) return;
+  event.preventDefault(); event.stopImmediatePropagation();
+  bridge.deleteRange(first.id, first.offset, last.id, last.offset, revision);
+}, true);
+let dragAnchor = null;
+document.addEventListener('pointerdown', event => {
+  if (event.button !== 0 || !(event.target instanceof Element) || !event.target.closest('.text')) { dragAnchor = null; return; }
+  const range = document.caretRangeFromPoint(event.clientX, event.clientY);
+  dragAnchor = range ? {node: range.startContainer, offset: range.startOffset} : null;
+}, true);
+document.addEventListener('pointermove', event => {
+  if (!dragAnchor || !(event.buttons & 1)) return;
+  const range = document.caretRangeFromPoint(event.clientX, event.clientY);
+  if (!range) return;
+  const start = textEndpoint(dragAnchor.node, dragAnchor.offset);
+  const end = textEndpoint(range.startContainer, range.startOffset);
+  if (!start || !end || start.id === end.id) return;
+  const selection = window.getSelection();
+  try { selection.setBaseAndExtent(dragAnchor.node, dragAnchor.offset, range.startContainer, range.startOffset); event.preventDefault(); } catch (_) {}
+}, true);
+document.addEventListener('pointerup', () => { dragAnchor = null; }, true);
+document.addEventListener('pointerdown', event => {
+  const target = event.target;
+  if (!(target instanceof Element) || !(target.id === 'editor' || target.classList.contains('page') || target.classList.contains('visual-box'))) return;
+  const candidates = Array.from(target.querySelectorAll('.text'));
+  if (!candidates.length) return;
+  const distance = node => {
+    const r = node.getBoundingClientRect();
+    return event.clientY < r.top ? r.top - event.clientY : event.clientY > r.bottom ? event.clientY - r.bottom : 0;
+  };
+  const node = candidates.reduce((best, candidate) => distance(candidate) < distance(best) ? candidate : best);
+  node.focus();
+  const range = document.createRange(); range.selectNodeContents(node);
+  range.collapse(event.clientX < node.getBoundingClientRect().left);
+  const selection = window.getSelection(); selection.removeAllRanges(); selection.addRange(range);
+  event.preventDefault();
+});
+window.showDocument = data => {
+  revision = data.revision;
+  lastEditable = null;
+  const editor = document.getElementById('editor'); editor.replaceChildren();
+  let page = document.createElement('section'); page.className = 'page'; editor.appendChild(page);
+  const containers = [page];
+  for (const item of data.nodes) {
+    if (item.kind === 'sheet_open') {
+      const box = document.createElement('div'); box.className = 'sheet-block'; box.dataset.fragment = item.id;
+      const [x,y,w] = item.style.split(',').map(Number);
+      box.style.left = ((x+7)/210*100)+'%'; box.style.top = ((y+7)/210*100/1.4142857)+'%'; box.style.width = (w/210*100)+'%';
+      page.appendChild(box); containers.push(box); continue;
+    }
+    if (item.kind === 'sheet_close') { if (containers.length > 1) containers.pop(); continue; }
+    if (item.kind === 'style_open') {
+      const span = document.createElement('span'); span.className = item.style; span.dataset.fragment = item.id;
+      containers[containers.length-1].appendChild(span); containers.push(span); continue;
+    }
+    if (item.kind === 'style_close') { if (containers.length > 1) containers.pop(); continue; }
+    if (item.kind === 'paragraph_break') { containers[containers.length-1].appendChild(document.createElement('br')); continue; }
+    if (item.kind === 'page_break') {
+      const marker = document.createElement('div'); marker.className = 'page-break-label';
+      marker.dataset.fragment = item.id; marker.textContent = 'Seitenumbruch'; editor.appendChild(marker);
+      page = document.createElement('section'); page.className = 'page'; editor.appendChild(page);
+      containers.length = 0; containers.push(page); continue;
+    }
+    if (item.kind === 'box_open') {
+      const box = document.createElement('div'); box.className = 'visual-box';
+      box.dataset.fragment = item.id;
+      containers[containers.length - 1].appendChild(box); containers.push(box); continue;
+    }
+    if (item.kind === 'box_close') { if (containers.length > 1) { containers[containers.length - 1].dataset.closeFragment = item.id; containers.pop(); } continue; }
+    if (item.kind === 'align_open') {
+      const block = document.createElement('div'); block.dataset.fragment = item.id;
+      block.style.textAlign = ({flushleft:'left', center:'center', flushright:'right'})[item.style] || 'left';
+      containers[containers.length - 1].appendChild(block); containers.push(block); continue;
+    }
+    if (item.kind === 'align_close') { if (containers.length > 1) containers.pop(); continue; }
+    const parent = containers[containers.length - 1];
+    let node;
+    if (item.kind === 'sketch') {
+      node = document.createElement('div'); node.className = 'sketch-preview'; node.tabIndex = 0;
+      node.dataset.previewKey = item.previewKey; node.dataset.deletable = 'true';
+      node.dataset.autoClose = item.pendingEdit ? 'true' : 'false';
+      if (item.pendingEdit || item.previewFailed) node.classList.add('editing');
+      node.title = 'Anklicken: LaTeX-Code bearbeiten.';
+      const img = document.createElement('img'); img.alt = 'LaTeX-Skizze'; img.hidden = !item.preview;
+      if (item.preview) img.src = item.preview;
+      const status = document.createElement('span'); status.className = 'sketch-status'; status.hidden = !!item.preview;
+      status.textContent = item.previewFailed ? 'Vorschau nicht verfügbar: LaTeX-Code oder benötigte Befehle und Pakete prüfen.' : 'Skizze wird gesetzt …';
+      const code = document.createElement('textarea'); code.value = item.code || item.value; code.spellcheck = false;
+      let dirty = false;
+      node.append(img, status, code);
+      if (item.metadataDiverged) {
+        const warning = document.createElement('div'); warning.className = 'sketch-warning';
+        warning.textContent = 'Der Code wurde geändert; die alte grafische Skizze kann ihn nicht automatisch übernehmen.';
+        node.appendChild(warning);
+      }
+      node.addEventListener('click', event => { if (!node.classList.contains('editing')) { node.classList.add('editing'); node.focus(); } });
+      code.addEventListener('input', () => { dirty = true; bridge.editSketch(item.id, code.value, revision); });
+      node.addEventListener('focusout', event => {
+        if (event.relatedTarget && node.contains(event.relatedTarget)) return;
+        if (dirty) { dirty = false; bridge.finishSketch(item.id, revision); }
+        else if (!img.hidden) node.classList.remove('editing');
+      });
+    } else if (item.kind === 'math') {
+      node = document.createElement('math-field'); parent.appendChild(node);
+      node.value = item.value; node.mathVirtualKeyboardPolicy = 'manual';
+      // Typing words or punctuation must not silently invoke math shortcuts.
+      // MathLive merges options with its defaults, so override each default.
+      node.inlineShortcuts = Object.fromEntries(Object.keys(node.inlineShortcuts).map(key => [key, '']));
+      node.smartFence = false;
+      node.smartSuperscript = false;
+      const editingKeys = new Set(['left', 'right', 'up', 'down', '[ArrowLeft]', '[ArrowRight]', '[ArrowUp]', '[ArrowDown]', '[Backspace]', '[Delete]', '[Home]', '[End]', '[Pageup]', '[Pagedown]', '[Tab]', '[Cut]', '[Copy]', '[Paste]', '[Clear]', '[Undo]', '[Redo]']);
+      node.keybindings = node.keybindings.filter(binding => {
+        const parts = binding.key.split('+');
+        const modifiers = parts.slice(0, -1).map(part => part.toLowerCase());
+        if (modifiers.includes('ctrl') && !modifiers.includes('alt')) return true;
+        // Navigation, selection and deletion are normal editing, not shortcuts.
+        return modifiers.every(part => part === 'shift') && editingKeys.has(parts[parts.length - 1]) && typeof binding.command === 'string' && !/remove(Row|Column)/.test(binding.command);
+      });
+      node.addEventListener('focusin', () => { lastEditable = {node, item}; });
+      node.addEventListener('keydown', event => {
+        if (event.key === 'Escape' && window.mathVirtualKeyboard && window.mathVirtualKeyboard.visible) {
+          window.mathVirtualKeyboard.hide(); event.preventDefault(); event.stopPropagation();
+        }
+      }, true);
+      node.addEventListener('input', () => bridge.edit(item.id, node.value, revision));
+    } else if (item.kind === 'text') {
+      node = document.createElement('span'); node.className = 'text ' + item.style; node.contentEditable = 'plaintext-only';
+      for (const style of item.style.split(/\s+/)) {
+        if (/^pt-\d+(?:\.\d+)?$/.test(style)) node.style.fontSize = style.slice(3) + 'pt';
+        if (/^fg-[0-9a-f]{6}$/i.test(style)) node.style.color = '#' + style.slice(3);
+        if (/^bg-[0-9a-f]{6}$/i.test(style)) node.style.backgroundColor = '#' + style.slice(3);
+      }
+      node.textContent = item.value; node.dataset.fragment = item.id;
+      node.addEventListener('focusin', () => { lastEditable = {node, item}; });
+      node.addEventListener('input', () => bridge.edit(item.id, node.innerText, revision));
+    } else {
+      node = document.createElement('span'); node.className = 'protected'; node.title = item.value;
+      node.dataset.deletable = /^\\begin\{(?:tabular|array|tikzpicture|circuitikz)\}/.test(item.value) ? 'true' : 'false';
+      node.textContent = '⟦' + item.value.replace(/\s+/g,' ').slice(0,55) + (item.value.length > 55 ? '…' : '') + '⟧';
+    }
+    node.dataset.fragment = item.id;
+    const reportPosition = () => {
+      let offset = 0;
+      if (item.kind === 'text') {
+        const selection = window.getSelection();
+        if (selection.rangeCount && node.contains(selection.anchorNode)) {
+          const range = document.createRange(); range.selectNodeContents(node);
+          range.setEnd(selection.anchorNode, selection.anchorOffset);
+          offset = Array.from(range.toString()).length;
+        }
+      }
+      bridge.locate(item.id, offset, revision);
+    };
+    node.addEventListener('pointerup', reportPosition);
+    node.addEventListener('keyup', reportPosition);
+    if (!node.isConnected) parent.appendChild(node);
+  }
+};
+window.locateFragment = id => {
+  document.querySelectorAll('.linked-fragment').forEach(node => node.classList.remove('linked-fragment'));
+  const node = document.querySelector('[data-fragment="' + id + '"], [data-close-fragment="' + id + '"]');
+  if (node) { node.classList.add('linked-fragment'); node.scrollIntoView({block:'nearest', inline:'nearest'}); }
+};
+window.wrapSelection = (before, after) => {
+  if (lastEditable && lastEditable.item.kind === 'math') {
+    bridge.wrapMath(lastEditable.item.id, lastEditable.node.value, revision, before); return;
+  }
+  const selection = window.getSelection(); if (!selection.rangeCount) return;
+  const range = selection.getRangeAt(0);
+  const element = range.startContainer.nodeType === 1 ? range.startContainer : range.startContainer.parentElement;
+  const span = element.closest('.text');
+  if (!span || !span.contains(range.endContainer)) return;
+  const prior = range.cloneRange(); prior.selectNodeContents(span); prior.setEnd(range.startContainer, range.startOffset);
+  let start = Array.from(prior.toString()).length, end = start + Array.from(range.toString()).length;
+  const value = span.innerText;
+  if (start === end && before !== '$' && before !== '\\SheetBox{') { start = 0; end = Array.from(value).length; }
+  bridge.edit(Number(span.dataset.fragment), value, revision);
+  bridge.wrap(Number(span.dataset.fragment), value, revision, before, after, start, end);
+};
+</script></body></html>

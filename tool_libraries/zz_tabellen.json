@@ -1,0 +1,49 @@
+{
+  "id": "tabellen",
+  "name": "Tabellen und Strukturen",
+  "beschreibung": "Tabellen, Matrizen und Listen als editierbare LaTeX-Vorlagen.",
+  "pakete": [],
+  "tikz_bibliotheken": [],
+  "werkzeuge": [
+    {
+      "id": "tabelle2",
+      "name": "Tabelle 2 Spalten",
+      "beschreibung": "Einfache Tabelle mit Kopfzeile.",
+      "symbol": "table",
+      "vorlage": "\\begin{tabular}{ll}\n\\textbf{Spalte 1} & \\textbf{Spalte 2} \\\\\n{{auswahl}} & Wert \\\\\n\\end{tabular}",
+      "standard": "Eintrag"
+    },
+    {
+      "id": "tabelle3",
+      "name": "Tabelle 3 Spalten",
+      "beschreibung": "Tabelle mit Rahmen und drei Spalten.",
+      "symbol": "table_lines",
+      "vorlage": "\\begin{tabular}{|l|l|l|}\n\\hline A & B & C \\\\ \\hline\n{{auswahl}} & Wert & Wert \\\\ \\hline\n\\end{tabular}",
+      "standard": "Eintrag"
+    },
+    {
+      "id": "matrix",
+      "name": "Matrix 2?2",
+      "beschreibung": "Quadratische Matrix als Formel.",
+      "symbol": "matrix",
+      "vorlage": "$\\begin{bmatrix} {{auswahl}} & b \\\\ c & d \\end{bmatrix}$",
+      "standard": "a"
+    },
+    {
+      "id": "aufzaehlung",
+      "name": "Aufz?hlung",
+      "beschreibung": "Liste mit zwei Punkten.",
+      "symbol": "generic",
+      "vorlage": "\\begin{itemize}\n\\item {{auswahl}}\n\\item Zweiter Punkt\n\\end{itemize}",
+      "standard": "Erster Punkt"
+    },
+    {
+      "id": "gleichungen",
+      "name": "Gleichungssystem",
+      "beschreibung": "Mehrzeiliges Gleichungssystem mit Ausrichtung.",
+      "symbol": "generic",
+      "vorlage": "\\begin{align*}\n{{auswahl}} &= 0 \\\\\ny &= 1\n\\end{align*}",
+      "standard": "x+y"
+    }
+  ]
+}

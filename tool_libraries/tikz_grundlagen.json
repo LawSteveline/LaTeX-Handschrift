@@ -1,0 +1,33 @@
+{
+  "id": "tikz_grundlagen",
+  "name": "TikZ-Zeichnungen",
+  "beschreibung": "Editierbare LaTeX-Vorlagen für einfache technische Zeichnungen.",
+  "pakete": [],
+  "tikz_bibliotheken": [],
+  "werkzeuge": [
+    {
+      "id": "achsen",
+      "name": "Koordinatenachsen",
+      "beschreibung": "Fügt Achsen mit Beschriftung ein.",
+      "vorlage": "\n\\begin{tikzpicture}[>=stealth]\n  \\draw[->] (0,0) -- (4,0) node[right] {$t$};\n  \\draw[->] (0,0) -- (0,3) node[above] {$y$};\n  {{auswahl}}\n\\end{tikzpicture}\n",
+      "standard": "\\draw[blue, thick] (0,0) .. controls (1,0) and (1,2) .. (3,2);",
+      "symbol": "axes"
+    },
+    {
+      "id": "kasten",
+      "name": "Kasten mit Text",
+      "beschreibung": "Erzeugt einen TikZ-Knoten mit ausgewählter Beschriftung.",
+      "vorlage": "\\begin{tikzpicture}[baseline]\\node[draw,inner sep=3pt] {{{auswahl}}};\\end{tikzpicture}",
+      "standard": "Text",
+      "symbol": "box"
+    },
+    {
+      "id": "pfeil",
+      "name": "Pfeil",
+      "beschreibung": "Eine Linie mit Pfeilspitze und Beschriftung.",
+      "vorlage": "\n\\begin{tikzpicture}\n  \\draw[->] (0,0) -- (3,0) node[midway,above] {{{auswahl}}};\n\\end{tikzpicture}\n",
+      "standard": "Beschriftung",
+      "symbol": "arrow"
+    }
+  ]
+}

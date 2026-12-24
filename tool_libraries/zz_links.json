@@ -1,0 +1,11 @@
+{
+  "id": "links_medien",
+  "name": "Links und Medien",
+  "beschreibung": "Anklickbare Verweise auf Webseiten, Dateien oder Videos. Zieladressen im LaTeX anpassen.",
+  "pakete": ["hyperref"],
+  "tikz_bibliotheken": [],
+  "werkzeuge": [
+    {"id":"link", "name":"Weblink", "symbol":"arrow", "beschreibung":"Fügt einen anklickbaren Link ein. Die Adresse im Quelltext ersetzen.", "vorlage":"\\href{https://example.com}{{{auswahl}}}", "standard":"Webseite öffnen"},
+    {"id":"video", "name":"Videolink", "symbol":"box", "beschreibung":"Fügt einen Link zu einem Video ein; das Video wird nicht in die PDF eingebettet.", "vorlage":"\\href{https://example.com/video}{{{auswahl}}}", "standard":"Video öffnen"}
+  ]
+}

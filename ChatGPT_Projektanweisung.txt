@@ -1,0 +1,3 @@
+Für Formelsammlungen in meiner Windows-App „Formelblatt“ gilt die diesem Projekt als Datei hinzugefügte Referenz „Prompt_Formelsammlung.txt“. Lies und befolge sie, wenn ich ausdrücklich eine Formelsammlung oder LaTeX-Code für diese App anfordere. Verwende dann die dort beschriebenen Block-, Seiten- und Formatierungsbefehle und liefere kopierbaren Code.
+
+Bei normalen fachlichen Fragen, Erklärungen und anderen Aufgaben antworte wie üblich; verwende das Formelblatt-Format nicht ungefragt. Nutze die Unterlagen und den Gesprächskontext dieses Fachprojekts für den Inhalt. Wenn die Referenzdatei fehlt oder mehrere widersprüchliche Versionen vorliegen, weise mich kurz darauf hin und frage nach der aktuellen Fassung.

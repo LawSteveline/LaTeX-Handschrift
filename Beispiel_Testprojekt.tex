@@ -1,0 +1,58 @@
+% Testprojekt: zwei Seiten. Alle Maße sind in Millimetern.
+\begin{SheetWideBlock}{titel}{0}{0}{193}{20}
+{\Large \SheetBold{Testprojekt: Formen und Formeln}}\par
+Ein kurzer Überblick über die Möglichkeiten der App.
+\end{SheetWideBlock}
+
+\begin{SheetBlock}{gestaltung}{0}{26}{92}{48}
+\SheetBold{Schrift und Farbe}\par
+Normaler Text und \SheetBold{fetter Text}.\par
+\SheetColor{red}{Roter Hinweis} und \SheetColor{blue}{blauer Hinweis}.\par
+\SheetMark{Kurz merken}\par
+{\small Dieser Text ist kleiner.}
+\end{SheetBlock}
+
+\begin{SheetBlock}{formel}{101}{26}{92}{48}
+\SheetBold{Eine wichtige Formel}\par
+\SheetFormula{$A=\pi r^{2}$}\par
+Die Kreisfläche $A$ hängt vom Radius $r$ ab.
+\end{SheetBlock}
+
+\begin{SheetWideBlock}{kreis}{0}{82}{193}{60}
+\SheetBox{\SheetBold{Kreisskizze}\par
+\begin{tikzpicture}[scale=0.8]
+  \draw[thick] (0,0) circle (1.2);
+  \draw[->] (0,0)--(1.2,0) node[midway,above] {$r$};
+  \node at (0,-1.6) {Kreis};
+\end{tikzpicture}}
+\end{SheetWideBlock}
+
+\SheetPage
+
+\begin{SheetWideBlock}{titel_seite_zwei}{0}{0}{193}{20}
+{\Large \SheetBold{Seite 2: Bewegung}}\par
+Ein Beispiel mit Formel, Hinweis und Skizze.
+\end{SheetWideBlock}
+
+\begin{SheetBlock}{bewegung}{0}{26}{92}{50}
+\SheetBold{Gleichförmige Bewegung}\par
+\SheetFormula{$s=v\cdot t$}\par
+$s$: Weg, $v$: Geschwindigkeit, $t$: Zeit.\par
+\SheetColor{green}{Gültig bei konstantem $v$.}
+\end{SheetBlock}
+
+\begin{SheetBlock}{hinweis}{101}{26}{92}{55}
+\SheetBox{\SheetBold{Einheiten}\par
+Weg in Metern, Zeit in Sekunden und Geschwindigkeit in Metern pro Sekunde.\par
+\SheetMark{Einheiten prüfen!}}
+\end{SheetBlock}
+
+\begin{SheetWideBlock}{diagramm}{0}{90}{193}{70}
+\SheetBold{Einfaches Weg-Zeit-Diagramm}\par
+\begin{tikzpicture}[scale=0.8]
+  \draw[->] (0,0)--(5,0) node[right] {$t$};
+  \draw[->] (0,0)--(0,3) node[above] {$s$};
+  \draw[thick] (0,0)--(4,2.5);
+  \node at (3,1.2) {$s=vt$};
+\end{tikzpicture}
+\end{SheetWideBlock}
